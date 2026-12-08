@@ -1,8 +1,8 @@
 # Foobot
 
-Foobot air quality monitor: PM2.5, CO2, VOC, temperature, humidity, overall index
+Foobot air quality monitor: PM2.5, CO2, VOC, temperature, humidity and overall index, read from the Foobot cloud.
 
-_Intégration Foobot pour Gladys Assistant._
+_Capteur de qualité d’air Foobot pour Gladys Assistant : PM2,5, CO2, COV, température, humidité et indice global._
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
 
