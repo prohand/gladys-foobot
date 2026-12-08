@@ -8,8 +8,8 @@
     "de": "Foobot-Luftqualitätsmonitor: PM2,5, CO2, VOC, Temperatur, Feuchte und Gesamtindex",
     "es": "Monitor de calidad del aire Foobot: PM2,5, CO2, COV, temperatura, humedad e índice global"
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/prohand/gladys-foobot:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/prohand/gladys-foobot:1.1.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-foobot/main/cover.png",
   "categories": ["environment"],

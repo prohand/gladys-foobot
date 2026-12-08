@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
 ### Added
 
 - First version of the Foobot integration, created from the Gladys JavaScript template.
@@ -29,4 +31,5 @@ the notes of the version's GitHub Release.
 
 - Template demo devices, the Open-Meteo weather example and their manifest entries, tests and documentation.
 
-[Unreleased]: https://github.com/prohand/gladys-foobot/commits/main
+[Unreleased]: https://github.com/prohand/gladys-foobot/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prohand/gladys-foobot/releases/tag/v1.1.0
