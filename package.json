@@ -2,7 +2,7 @@
   "name": "gladys-foobot",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Foobot air quality monitors (PM2.5, CO2, VOC, temperature, humidity, overall index) in Gladys Assistant.",
   "type": "module",
   "main": "index.js",
   "scripts": {

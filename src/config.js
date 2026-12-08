@@ -10,22 +10,29 @@
 // rest of the code never has to deal with `undefined`.
 // -----------------------------------------------------------------------------
 
+// Bounds of the refresh interval, in seconds. A Foobot API key is allowed 200
+// calls a day: one device read every 10 minutes already uses 144 of them.
+export const MIN_POLL_FREQUENCY = 600;
+export const MAX_POLL_FREQUENCY = 3600;
+
 // Defaults: they MUST stay consistent with the `default` values declared in the
 // `config_schema` of the manifest.
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  api_key: '',
+  username: '',
+  // Seconds between two reads of a device. Gladys polls at most once a
+  // minute: slower intervals are applied by skipping polls (see createPoller
+  // in src/devices/index.js).
+  poll_frequency: 600,
 };
+
+function clampPollFrequency(value) {
+  const seconds = Number(value);
+  if (!Number.isFinite(seconds)) {
+    return DEFAULT_CONFIG.poll_frequency;
+  }
+  return Math.min(MAX_POLL_FREQUENCY, Math.max(MIN_POLL_FREQUENCY, seconds));
+}
 
 /**
  * Merge the user config with the defaults.
@@ -35,11 +42,15 @@ export function normalizeConfig(raw = {}) {
   return {
     ...DEFAULT_CONFIG,
     ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    api_key: String(raw.api_key ?? '').trim(),
+    username: String(raw.username ?? '').trim(),
+    // Config may arrive as strings from a form; a value below the quota-safe
+    // minimum would exhaust the daily API calls.
+    poll_frequency: clampPollFrequency(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
   };
+}
+
+/** True when the integration has what it needs to call the Foobot cloud. */
+export function isConfigured(config) {
+  return config.api_key !== '' && config.username !== '';
 }

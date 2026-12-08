@@ -31,16 +31,21 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
+index.js                          entry point: new GladysIntegration(), registerIntegration(), connect()
+src/integration.js                SDK wiring: every handler, registered before connect()
+src/foobot.js                     Foobot cloud API client (api.foobot.io v2) + datapoint parsing
+src/service.js                    account state: devices, last readings, quota pause, scene triggers
+src/devices/foobot.js             the Foobot device type (features, external ids, states)
+src/devices/index.js              discovery payload + poll pacing (createPoller)
+src/actions.js                    manifest action handlers (`test_connection`)
 src/scenes.js                     scene action handlers (manifest `scene_actions`)
 src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/airQuality.js                 air quality levels derived from the overall index
+src/i18n.js                       en/fr/de/es texts shown by the code
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/*.md                         user documentation (en, fr, de, es), re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys and a fake Foobot cloud (test/helpers.js)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 

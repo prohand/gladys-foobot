@@ -3,177 +3,485 @@
   "type": "device",
   "name": "Foobot",
   "description": {
-    "en": "Foobot air quality monitor: PM2.5, CO2, VOC, temperature, humidity, overall index",
-    "fr": "Intégration Foobot pour Gladys Assistant.",
-    "de": "Foobot-Integration für Gladys Assistant.",
-    "es": "Integración de Foobot para Gladys Assistant."
+    "en": "Foobot air quality monitor: PM2.5, CO2, VOC, temperature, humidity and overall index",
+    "fr": "Capteur de qualité d’air Foobot : PM2,5, CO2, COV, température, humidité et indice global",
+    "de": "Foobot-Luftqualitätsmonitor: PM2,5, CO2, VOC, Temperatur, Feuchte und Gesamtindex",
+    "es": "Monitor de calidad del aire Foobot: PM2,5, CO2, COV, temperatura, humedad e índice global"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-foobot:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-foobot/main/cover.png",
   "categories": ["environment"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Foobot has no local API: the integration reads your monitors from the Foobot cloud. Request a free API key on the Foobot developer site with the email of your Foobot account, then fill in both fields below.",
+        "fr": "Foobot n’a pas d’API locale : l’intégration lit vos capteurs depuis le cloud Foobot. Demandez une clé d’API gratuite sur le site développeur Foobot avec l’e-mail de votre compte Foobot, puis remplissez les deux champs ci-dessous.",
+        "de": "Foobot hat keine lokale API: Die Integration liest Ihre Geräte aus der Foobot-Cloud. Fordern Sie auf der Foobot-Entwicklerseite mit der E-Mail Ihres Foobot-Kontos einen kostenlosen API-Schlüssel an und füllen Sie dann beide Felder unten aus.",
+        "es": "Foobot no tiene API local: la integración lee sus monitores desde la nube de Foobot. Solicite una clave de API gratuita en el sitio para desarrolladores de Foobot con el correo de su cuenta Foobot y rellene los dos campos de abajo."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://api.foobot.io/apidoc/index.html",
+          "label": {
+            "en": "Get a Foobot API key",
+            "fr": "Obtenir une clé d’API Foobot",
+            "de": "Foobot-API-Schlüssel anfordern",
+            "es": "Obtener una clave de API de Foobot"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "Foobot account email",
+        "fr": "E-mail du compte Foobot",
+        "de": "E-Mail des Foobot-Kontos",
+        "es": "Correo de la cuenta Foobot"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "The email you sign in to the Foobot app with.",
+        "fr": "L’e-mail avec lequel vous vous connectez à l’application Foobot.",
+        "de": "Die E-Mail, mit der Sie sich in der Foobot-App anmelden.",
+        "es": "El correo con el que inicia sesión en la aplicación Foobot."
+      },
+      "placeholder": {
+        "en": "e.g. me@example.com",
+        "fr": "ex. moi@exemple.fr",
+        "de": "z. B. ich@beispiel.de",
+        "es": "p. ej. yo@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "api_key",
+      "type": "secret",
+      "label": {
+        "en": "API key",
+        "fr": "Clé d’API",
+        "de": "API-Schlüssel",
+        "es": "Clave de API"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "description": {
+        "en": "The key Foobot emailed you (a long token).",
+        "fr": "La clé que Foobot vous a envoyée par e-mail (un long jeton).",
+        "de": "Der Schlüssel, den Foobot Ihnen per E-Mail geschickt hat (ein langes Token).",
+        "es": "La clave que Foobot le envió por correo (un token largo)."
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Abfrageintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Seconds between two reads of each monitor. The API allows 200 calls a day: with two monitors or more, choose 900 or more.",
+        "fr": "Secondes entre deux lectures de chaque capteur. L’API permet 200 appels par jour : avec deux capteurs ou plus, choisissez 900 ou plus.",
+        "de": "Sekunden zwischen zwei Abfragen jedes Geräts. Die API erlaubt 200 Aufrufe pro Tag: Ab zwei Geräten 900 oder mehr wählen.",
+        "es": "Segundos entre dos lecturas de cada monitor. La API permite 200 llamadas al día: con dos monitores o más, elija 900 o más."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
+      "default": 600,
+      "min": 600,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "description": {
+        "en": "Check the API key and list the Foobot monitors of the account (one API call).",
+        "fr": "Vérifie la clé d’API et liste les capteurs Foobot du compte (un appel d’API).",
+        "de": "Prüft den API-Schlüssel und listet die Foobot-Geräte des Kontos (ein API-Aufruf).",
+        "es": "Comprueba la clave de API y lista los monitores Foobot de la cuenta (una llamada a la API)."
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "air_quality_changed",
+      "label": {
+        "en": "Air quality changed",
+        "fr": "Qualité de l’air modifiée",
+        "de": "Luftqualität geändert",
+        "es": "Calidad del aire cambiada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The air quality level of a Foobot changed (good, moderate, poor).",
+        "fr": "Le niveau de qualité de l’air d’un Foobot a changé (bonne, moyenne, mauvaise).",
+        "de": "Die Luftqualitätsstufe eines Foobot hat sich geändert (gut, mäßig, schlecht).",
+        "es": "El nivel de calidad del aire de un Foobot cambió (buena, moderada, mala)."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Foobot",
+            "fr": "Foobot",
+            "de": "Foobot",
+            "es": "Foobot"
+          }
         },
         {
-          "key": "target",
+          "key": "level",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New level",
+            "fr": "Nouveau niveau",
+            "de": "Neue Stufe",
+            "es": "Nuevo nivel"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "good",
+              "label": {
+                "en": "Good (index below 50 %)",
+                "fr": "Bonne (indice sous 50 %)",
+                "de": "Gut (Index unter 50 %)",
+                "es": "Buena (índice bajo 50 %)"
+              }
+            },
+            {
+              "value": "moderate",
+              "label": {
+                "en": "Moderate (50 to 99 %)",
+                "fr": "Moyenne (50 à 99 %)",
+                "de": "Mäßig (50 bis 99 %)",
+                "es": "Moderada (50 a 99 %)"
+              }
+            },
+            {
+              "value": "poor",
+              "label": {
+                "en": "Poor (100 % or more)",
+                "fr": "Mauvaise (100 % ou plus)",
+                "de": "Schlecht (100 % oder mehr)",
+                "es": "Mala (100 % o más)"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "level",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New level",
+            "fr": "Nouveau niveau",
+            "de": "Neue Stufe",
+            "es": "Nuevo nivel"
+          }
+        },
+        {
+          "key": "previous_level",
+          "type": "string",
+          "label": {
+            "en": "Previous level",
+            "fr": "Niveau précédent",
+            "de": "Vorherige Stufe",
+            "es": "Nivel anterior"
+          }
+        },
+        {
+          "key": "index",
+          "type": "number",
+          "label": {
+            "en": "Pollution index (%)",
+            "fr": "Indice de pollution (%)",
+            "de": "Belastungsindex (%)",
+            "es": "Índice de contaminación (%)"
+          }
+        },
+        {
+          "key": "pm25",
+          "type": "number",
+          "label": {
+            "en": "PM2.5 (µg/m³)",
+            "fr": "PM2,5 (µg/m³)",
+            "de": "PM2,5 (µg/m³)",
+            "es": "PM2,5 (µg/m³)"
+          }
+        },
+        {
+          "key": "co2",
+          "type": "number",
+          "label": {
+            "en": "CO2 (ppm)",
+            "fr": "CO2 (ppm)",
+            "de": "CO2 (ppm)",
+            "es": "CO2 (ppm)"
+          }
+        },
+        {
+          "key": "voc",
+          "type": "number",
+          "label": {
+            "en": "VOC (ppb)",
+            "fr": "COV (ppb)",
+            "de": "VOC (ppb)",
+            "es": "COV (ppb)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device_offline",
+      "label": {
+        "en": "Foobot offline",
+        "fr": "Foobot hors ligne",
+        "de": "Foobot offline",
+        "es": "Foobot sin conexión"
+      },
+      "description": {
+        "en": "A Foobot sent no reading for 30 minutes (unplugged, Wi-Fi lost).",
+        "fr": "Un Foobot n’a envoyé aucune mesure depuis 30 minutes (débranché, Wi-Fi perdu).",
+        "de": "Ein Foobot hat seit 30 Minuten keine Messung gesendet (ausgesteckt, WLAN weg).",
+        "es": "Un Foobot no envió lecturas en 30 minutos (desenchufado, sin Wi-Fi)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Foobot",
+            "fr": "Foobot",
+            "de": "Foobot",
+            "es": "Foobot"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "last_seen",
+          "type": "string",
+          "label": {
+            "en": "Last reading (ISO date)",
+            "fr": "Dernière mesure (date ISO)",
+            "de": "Letzte Messung (ISO-Datum)",
+            "es": "Última lectura (fecha ISO)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device_online",
+      "label": {
+        "en": "Foobot back online",
+        "fr": "Foobot de retour en ligne",
+        "de": "Foobot wieder online",
+        "es": "Foobot de nuevo en línea"
+      },
+      "description": {
+        "en": "A Foobot that was offline sends readings again.",
+        "fr": "Un Foobot hors ligne envoie de nouveau des mesures.",
+        "de": "Ein Foobot, der offline war, sendet wieder Messungen.",
+        "es": "Un Foobot que estaba sin conexión vuelve a enviar lecturas."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Foobot",
+            "fr": "Foobot",
+            "de": "Foobot",
+            "es": "Foobot"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "last_seen",
+          "type": "string",
+          "label": {
+            "en": "Last reading (ISO date)",
+            "fr": "Dernière mesure (date ISO)",
+            "de": "Letzte Messung (ISO-Datum)",
+            "es": "Última lectura (fecha ISO)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_device",
+      "label": {
+        "en": "Read a Foobot now",
+        "fr": "Lire un Foobot maintenant",
+        "de": "Foobot jetzt abfragen",
+        "es": "Leer un Foobot ahora"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Fetch the last reading of a Foobot and hand its values to the next actions (one API call).",
+        "fr": "Récupère la dernière mesure d’un Foobot et passe ses valeurs aux actions suivantes (un appel d’API).",
+        "de": "Holt die letzte Messung eines Foobot und gibt die Werte an die nächsten Aktionen weiter (ein API-Aufruf).",
+        "es": "Obtiene la última lectura de un Foobot y pasa sus valores a las siguientes acciones (una llamada a la API)."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Foobot",
+            "fr": "Foobot",
+            "de": "Foobot",
+            "es": "Foobot"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "online",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Online",
+            "fr": "En ligne",
+            "de": "Online",
+            "es": "En línea"
+          }
+        },
+        {
+          "key": "level",
+          "type": "string",
+          "label": {
+            "en": "Air quality level",
+            "fr": "Niveau de qualité de l’air",
+            "de": "Luftqualitätsstufe",
+            "es": "Nivel de calidad del aire"
+          }
+        },
+        {
+          "key": "index",
+          "type": "number",
+          "label": {
+            "en": "Pollution index (%)",
+            "fr": "Indice de pollution (%)",
+            "de": "Belastungsindex (%)",
+            "es": "Índice de contaminación (%)"
+          }
+        },
+        {
+          "key": "pm25",
+          "type": "number",
+          "label": {
+            "en": "PM2.5 (µg/m³)",
+            "fr": "PM2,5 (µg/m³)",
+            "de": "PM2,5 (µg/m³)",
+            "es": "PM2,5 (µg/m³)"
+          }
+        },
+        {
+          "key": "co2",
+          "type": "number",
+          "label": {
+            "en": "CO2 (ppm)",
+            "fr": "CO2 (ppm)",
+            "de": "CO2 (ppm)",
+            "es": "CO2 (ppm)"
+          }
+        },
+        {
+          "key": "voc",
+          "type": "number",
+          "label": {
+            "en": "VOC (ppb)",
+            "fr": "COV (ppb)",
+            "de": "VOC (ppb)",
+            "es": "COV (ppb)"
+          }
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          }
+        },
+        {
+          "key": "humidity",
+          "type": "number",
+          "label": {
+            "en": "Humidity (%)",
+            "fr": "Humidité (%)",
+            "de": "Luftfeuchte (%)",
+            "es": "Humedad (%)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "air_quality",
+      "label": {
+        "en": "Foobot air quality",
+        "fr": "Qualité de l’air Foobot",
+        "de": "Foobot-Luftqualität",
+        "es": "Calidad del aire Foobot"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Pollution index, PM2.5, CO2, VOC, temperature and humidity of a Foobot, with a refresh button.",
+        "fr": "Indice de pollution, PM2,5, CO2, COV, température et humidité d’un Foobot, bouton d’actualisation.",
+        "de": "Belastungsindex, PM2,5, CO2, VOC, Temperatur und Feuchte eines Foobot, mit Aktualisieren-Taste.",
+        "es": "Índice de contaminación, PM2,5, CO2, COV, temperatura y humedad de un Foobot, y botón actualizar."
+      },
+      "icon": "wind",
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Foobot",
+            "fr": "Foobot",
+            "de": "Foobot",
+            "es": "Foobot"
+          },
+          "description": {
+            "en": "Empty: the first Foobot of the account.",
+            "fr": "Vide : le premier Foobot du compte.",
+            "de": "Leer: der erste Foobot des Kontos.",
+            "es": "Vacío: el primer Foobot de la cuenta."
+          }
+        }
+      ],
+      "action_timeout_seconds": 30
     }
   ]
 }

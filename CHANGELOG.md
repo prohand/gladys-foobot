@@ -13,5 +13,20 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Foobot integration, created from the Gladys JavaScript template.
+- Foobot monitors read from the Foobot cloud (API key + account email): overall pollution index, PM2.5, CO2, VOC, temperature (converted to Celsius) and humidity, one Gladys device per monitor.
+- Refresh interval of 10 minutes by default, kept within the 200 calls/day API quota; the reads pause for an hour when the quota is reached and stop on a refused key until the configuration changes.
+- "Test the connection" button listing the monitors found and the API calls left today.
+- Scene triggers "Air quality changed", "Foobot offline" and "Foobot back online".
+- Scene action "Read a Foobot now", returning the current values to the scene.
+- "Foobot air quality" dashboard widget: index gauge, live sensor tiles, level, last reading, API calls left and a refresh button.
+- Documentation in English, French, German and Spanish, and a cover image.
+
+### Changed
+
+- `@gladysassistant/integration-sdk` checked at its latest version (0.16.1).
+
+### Removed
+
+- Template demo devices, the Open-Meteo weather example and their manifest entries, tests and documentation.
 
 [Unreleased]: https://github.com/prohand/gladys-foobot/commits/main
